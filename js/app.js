@@ -11,10 +11,10 @@ import {
     exportSqliteFile,
     importSqliteFile,
     getDatabaseStats
-} from './db.js?v=1';
-import { SYLLABUS } from './syllabus.js?v=1';
-import { renderLab } from './interactive.js?v=1';
-import { getHeaderCartoon, getStageCartoon } from './illustrations.js?v=1';
+} from './db.js?v=2';
+import { SYLLABUS } from './syllabus.js?v=2';
+import { renderLab } from './interactive.js?v=2';
+import { getHeaderCartoon, getStageCartoon } from './illustrations.js?v=2';
 
 const SESSION_KEY = 'calclab_current_user_id';
 
@@ -182,9 +182,9 @@ function renderDashboard() {
     } else {
         userSection = `
             <div class="card hero-banner">
-                <span class="tier-badge tier-sky">Kalkulus Interaktif (Dasar → Lanjut)</span>
-                <h1>Pahami Kalkulus melalui Geometri, Ekonomi, &amp; Teknik</h1>
-                <p>Pelajari Limit, Turunan, Optimasi, Integral Riemann, Aplikasi Volume &amp; Surplus Ekonomi, Deret Tak Hingga, hingga Kalkulus Multivariabel &amp; Persamaan Diferensial secara visual dan intuitif.</p>
+                <span class="tier-badge tier-sky">Kalkulus I, II, &amp; III (Dasar → Lanjut)</span>
+                <h1>Kuasai Kalkulus untuk Geometri, Ekonomi, &amp; Fisika/Teknik</h1>
+                <p>Kurikulum lengkap mulai dari Limit, Turunan, &amp; Optimasi (Kalkulus I), Integral Riemann, Luas/Volume, &amp; Deret Tak Hingga (Kalkulus II), hingga Gradien, Jacobian, Curl, &amp; Integral Permukaan (Kalkulus III).</p>
                 <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
                     <button class="btn btn-primary" id="hero-register">Daftar Akun Peserta (Gratis)</button>
                     <button class="btn btn-secondary" id="hero-start-1">Mulai Tahap 1 Langsung</button>
@@ -196,7 +196,7 @@ function renderDashboard() {
     mainContent.innerHTML = `
         ${userSection}
         <div class="card">
-            <h2>Peta Silabus Kalkulus (7 Tahap)</h2>
+            <h2>Peta Silabus Kalkulus I, II, &amp; III (9 Tahap)</h2>
             <p class="text-muted">Klik salah satu tahap di bawah atau di menu samping untuk mempelajari materi, mencoba lab interaktif, dan mengerjakan kuis ber-clue.</p>
             <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
                 ${SYLLABUS.map(s => {

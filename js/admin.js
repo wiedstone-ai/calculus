@@ -1,5 +1,5 @@
-import { initDatabase, getAllUsersAdmin, exportSqliteFile } from './db.js?v=1';
-import { getHeaderCartoon } from './illustrations.js?v=1';
+import { initDatabase, getAllUsersAdmin, exportSqliteFile } from './db.js?v=2';
+import { getHeaderCartoon } from './illustrations.js?v=2';
 
 const ADMIN_PASS = 'wwwwwwww';
 const SESSION_ADMIN_KEY = 'calclab_admin_unlocked';
@@ -73,7 +73,7 @@ function renderTable() {
             <td>${escapeHtml(u.birth_date)}</td>
             <td><span class="xp-chip">Lv.${u.level}</span></td>
             <td><strong>${u.xp}</strong> XP</td>
-            <td>${u.completed_modules} / 7</td>
+            <td>${u.completed_modules} / 9</td>
             <td class="text-muted">${escapeHtml(u.created_at || '-')}</td>
         </tr>
     `).join('');

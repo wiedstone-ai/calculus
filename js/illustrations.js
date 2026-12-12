@@ -103,6 +103,29 @@ export function getStageCartoon(stageId) {
                 <polygon points="90,22 83,24 87,29" fill="#0f172a"/>
                 <text x="24" y="28" font-size="10" font-weight="800" fill="#0f172a">∇f</text>
             </svg>
+        `,
+        // 8. Jacobian & Integral Lipat: Kisi polar melengkung
+        'calc-8-jacobian': `
+            <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="2" width="116" height="86" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                <rect x="14" y="14" width="92" height="62" rx="5" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+                <path d="M 30 66 A 48 48 0 0 1 82 22" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
+                <path d="M 46 66 A 32 32 0 0 1 86 36" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
+                <path d="M 52 54 A 24 24 0 0 1 74 34 L 84 44 A 38 38 0 0 0 60 66 Z" fill="#fde68a" stroke="#d97706" stroke-width="1.8"/>
+                <text x="32" y="34" font-size="10" font-weight="800" fill="#0f172a">r dr dθ</text>
+            </svg>
+        `,
+        // 9. Kalkulus Vektor: Pusaran Curl & Fluks Permukaan
+        'calc-9-vector': `
+            <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="2" width="116" height="86" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+                <rect x="14" y="14" width="92" height="62" rx="5" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+                <!-- Panah Pusaran Curl -->
+                <path d="M 42 45 A 18 18 0 1 1 60 63" fill="none" stroke="#e11d48" stroke-width="2.4" stroke-linecap="round"/>
+                <polygon points="40,42 46,48 38,50" fill="#e11d48"/>
+                <circle cx="60" cy="45" r="4" fill="#0284c7"/>
+                <text x="60" y="29" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">∇ × F</text>
+            </svg>
         `
     };
     return panels[stageId] || '';

@@ -43,6 +43,8 @@ export function renderLab(labId, container) {
         case 'lab-calc-tech': return renderSurplusLab(container);
         case 'lab-calc-series': return renderSeriesLab(container);
         case 'lab-calc-multi': return renderMultiLab(container);
+        case 'lab-calc-jacobian': return renderJacobianLab(container);
+        case 'lab-calc-vectorfield': return renderVectorFieldLab(container);
         default:
             container.innerHTML = '<p class="text-muted">Lab belum tersedia.</p>';
     }
@@ -486,5 +488,145 @@ function renderMultiLab(container) {
     }
 
     [xEl, yEl].forEach(el => el.addEventListener('input', update));
+    update();
+}
+
+// 8. Jacobian Polar Transformation Lab
+function renderJacobianLab(container) {
+    container.innerHTML = `
+        <div class="lab-controls">
+            <label>Jari-jari (r): <strong id="jac-r-val">2.0</strong>
+                <input type="range" id="jac-r" min="0.5" max="3.5" step="0.25" value="2.0">
+            </label>
+            <label>Sudut (θ°): <strong id="jac-t-val">45°</strong>
+                <input type="range" id="jac-t" min="15" max="75" step="5" value="45">
+            </label>
+        </div>
+        <canvas class="lab-canvas" id="jac-canvas"></canvas>
+        <div class="lab-stats" id="jac-stats"></div>
+    `;
+    const rEl = container.querySelector('#jac-r');
+    const tEl = container.querySelector('#jac-t');
+    const canvas = container.querySelector('#jac-canvas');
+    const statsEl = container.querySelector('#jac-stats');
+
+    function update() {
+        const r = +rEl.value;
+        const deg = +tEl.value;
+        const rad = (deg * Math.PI) / 180;
+        const dr = 0.6, dth = 0.25;
+
+        container.querySelector('#jac-r-val').textContent = r.toFixed(2);
+        container.querySelector('#jac-t-val').textContent = `${deg}°`;
+
+        const { ctx, width, height } = setupCanvas(canvas);
+        const pad = { top: 20, right: 20, bottom: 36, left: 48 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        ctx.clearRect(0, 0, width, height);
+        drawAxes(ctx, pad, width, height, 'x = r cos(θ)', 'y = r sin(θ)');
+
+        const mapX = x => pad.left + (x / 4.5) * plotW;
+        const mapY = y => height - pad.bottom - (y / 4.5) * plotH;
+
+        // Polar rings
+        [1, 2, 3, 4].forEach(ring => {
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.arc(mapX(0), mapY(0), (ring / 4.5) * plotW, -Math.PI / 2, 0);
+            ctx.stroke();
+        });
+
+        // Polar element dA = r dr dθ
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.35)';
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(mapX(r * Math.cos(rad)), mapY(r * Math.sin(rad)));
+        ctx.lineTo(mapX((r + dr) * Math.cos(rad)), mapY((r + dr) * Math.sin(rad)));
+        ctx.lineTo(mapX((r + dr) * Math.cos(rad + dth)), mapY((r + dr) * Math.sin(rad + dth)));
+        ctx.lineTo(mapX(r * Math.cos(rad + dth)), mapY(r * Math.sin(rad + dth)));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        statsEl.innerHTML = `<span class="badge-dot" style="--dot:#d97706">Makin besar jari-jari r=<strong>${r.toFixed(2)}</strong>, makin lebar kotak juringnya: Luas dA = <strong>r</strong>·dr·dθ!</span>`;
+    }
+
+    [rEl, tEl].forEach(el => el.addEventListener('input', update));
+    update();
+}
+
+// 9. Vector Field (Divergence vs Curl) Lab
+function renderVectorFieldLab(container) {
+    container.innerHTML = `
+        <div class="lab-controls">
+            <label>Jenis Medan Vektor F(x, y):
+                <select id="vf-type">
+                    <option value="curl">Pusaran Rotasi: F = (-y, x) → Curl ≠ 0, Div = 0</option>
+                    <option value="div">Sumber Memancar: F = (x, y) → Div ≠ 0, Curl = 0</option>
+                    <option value="uniform">Aliran Lurus: F = (1, 0) → Div = 0, Curl = 0</option>
+                </select>
+            </label>
+        </div>
+        <canvas class="lab-canvas" id="vf-canvas"></canvas>
+        <div class="lab-stats" id="vf-stats"></div>
+    `;
+    const typeEl = container.querySelector('#vf-type');
+    const canvas = container.querySelector('#vf-canvas');
+    const statsEl = container.querySelector('#vf-stats');
+
+    function update() {
+        const type = typeEl.value;
+        const { ctx, width, height } = setupCanvas(canvas);
+        const pad = { top: 20, right: 20, bottom: 36, left: 48 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        ctx.clearRect(0, 0, width, height);
+        drawAxes(ctx, pad, width, height, 'x (-3 s/d +3)', 'y (-3 s/d +3)');
+
+        const mapX = x => pad.left + ((x + 3) / 6) * plotW;
+        const mapY = y => height - pad.bottom - ((y + 3) / 6) * plotH;
+
+        for (let x = -2.5; x <= 2.5; x += 0.85) {
+            for (let y = -2.5; y <= 2.5; y += 0.85) {
+                let vx = 0, vy = 0;
+                if (type === 'curl') { vx = -y; vy = x; }
+                else if (type === 'div') { vx = x; vy = y; }
+                else { vx = 1.5; vy = 0; }
+
+                const mag = Math.hypot(vx, vy) || 1;
+                const scale = Math.min(0.45, mag * 0.16);
+                const dx = (vx / mag) * scale;
+                const dy = (vy / mag) * scale;
+
+                const sx = mapX(x), sy = mapY(y);
+                const ex = mapX(x + dx), ey = mapY(y + dy);
+
+                ctx.strokeStyle = type === 'curl' ? '#e11d48' : type === 'div' ? '#0284c7' : '#059669';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(sx, sy);
+                ctx.lineTo(ex, ey);
+                ctx.stroke();
+
+                ctx.fillStyle = ctx.strokeStyle;
+                ctx.beginPath();
+                ctx.arc(ex, ey, 2.3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        const desc = type === 'curl'
+            ? 'Curl = <strong>2</strong> (berputar membentuk pusaran), Divergensi = <strong>0</strong>'
+            : type === 'div'
+                ? 'Divergensi = <strong>2</strong> (memancar keluar dari pusat), Curl = <strong>0</strong>'
+                : 'Aliran seragam: Divergensi = <strong>0</strong>, Curl = <strong>0</strong>';
+        statsEl.innerHTML = `<span class="badge-dot" style="--dot:#e11d48">${desc}</span>`;
+    }
+
+    typeEl.addEventListener('change', update);
     update();
 }
